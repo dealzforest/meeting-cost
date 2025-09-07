@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Cost Calculator - Microsoft Teams</title>
+    
+    <!-- Microsoft Teams SDK -->
+    <script src="https://res.cdn.office.net/teams-js/2.0.0/js/MicrosoftTeams.min.js" 
+            integrity="sha384-QtTBFeFlfRDZBfwHJHYQp7MdLJ2C3sfAEB1Qpy+YblvjavBye+q87TELpTnvlXw4" 
+            crossorigin="anonymous"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/meetingCostCalculator.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #5B5FC7 0%, #7579E7 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin: -2rem -2rem 2rem -2rem;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+        
+        .header p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #323130;
+        }
+        
+        .feature-description {
+            color: #605e5c;
+            line-height: 1.5;
+        }
+        
+        .getting-started {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+        
+        .getting-started h2 {
+            color: #323130;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .steps {
+            counter-reset: step-counter;
+            margin: 1.5rem 0;
+        }
+        
+        .step {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 1.5rem;
+            counter-increment: step-counter;
+        }
+        
+        .step::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2rem;
+            height: 2rem;
+            background: #5B5FC7;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .configure-button {
+            background: #5B5FC7;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 2rem auto;
+            display: block;
+        }
+        
+        .configure-button:hover {
+            background: #464775;
+        }
+        
+        .footer {
+            background: #f5f5f5;
+            padding: 2rem;
+            text-align: center;
+            color: #605e5c;
+            border-top: 1px solid #e1e1e1;
+        }
+        
+        .footer a {
+            color: #5B5FC7;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Teams theme adjustments */
+        .teams-dark {
+            background: #1f1f1f;
+            color: #fff;
+        }
+        
+        .teams-dark .feature-card,
+        .teams-dark .getting-started {
+            background: #2d2d2d;
+            color: #fff;
+        }
+        
+        .teams-dark .feature-title {
+            color: #fff;
+        }
+        
+        .teams-dark .feature-description {
+            color: #c8c8c8;
+        }
+        
+        .teams-dark .footer {
+            background: #1f1f1f;
+            border-top-color: #484848;
+            color: #c8c8c8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Meeting Cost Calculator</h1>
+            <p>Make your meetings more efficient by tracking their real-time cost</p>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔥</div>
+                <div class="feature-title">Live Cost Display</div>
+                <div class="feature-description">
+                    See cumulative meeting costs next to the meeting timer for meetings with 4+ participants.
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <div class="feature-title">Efficiency Tips</div>
+                <div class="feature-description">
+                    Click the cost counter to get contextual suggestions for more productive meetings.
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-title">Privacy First</div>
+                <div class="feature-description">
+                    Your salary information is stored locally and never shared with anyone.
+                </div>
+            </div>
+        </div>
+        
+        <div class="getting-started">
+            <h2>
+                <span>📋</span>
+                Getting Started
+            </h2>
+            <div class="steps">
+                <div class="step">
+                    Configure your salary range in the sidebar when you first join a meeting
+                </div>
+                <div class="step">
+                    The cost counter will appear automatically in meetings with 4+ participants
+                </div>
+                <div class="step">
+                    Click the cost display to see efficiency tips and meeting insights
+                </div>
+            </div>
+        </div>
+        
+        <button class="configure-button" id="configureBtn">
+            Configure Meeting Cost Calculator
+        </button>
+        
+        <!-- Salary Configuration Sidebar (hidden by default) -->
+        <div class="mcc-sidebar" id="salaryConfigSidebar" style="display: none;">
+            <div class="mcc-sidebar-header">
+                <h3>Configure Salary Ranges</h3>
+                <button class="mcc-close-btn" id="closeSidebarBtn">&times;</button>
+            </div>
+            <div class="mcc-sidebar-content">
+                <div class="mcc-form-group">
+                    <label>Select Salary Range (EUR/year)</label>
+                    <div class="mcc-preset-buttons" id="presetButtons">
+                        <button class="mcc-preset-btn" data-min="20000" data-max="30000">€20K-30K</button>
+                        <button class="mcc-preset-btn" data-min="30000" data-max="40000">€30K-40K</button>
+                        <button class="mcc-preset-btn" data-min="40000" data-max="50000">€40K-50K</button>
+                        <button class="mcc-preset-btn" data-min="50000" data-max="60000">€50K-60K</button>
+                        <button class="mcc-preset-btn" data-min="60000" data-max="80000">€60K-80K</button>
+                        <button class="mcc-preset-btn" data-min="80000" data-max="100000">€80K-100K</button>
+                        <button class="mcc-preset-btn" data-min="100000" data-max="120000">€100K-120K</button>
+                        <button class="mcc-preset-btn" data-min="120000" data-max="150000">€120K-150K</button>
+                        <button class="mcc-preset-btn" data-min="150000" data-max="200000">€150K+</button>
+                    </div>
+                </div>
+                
+                <div class="mcc-divider">OR</div>
+                
+                <div class="mcc-form-group">
+                    <label>Custom Range</label>
+                    <div class="mcc-input-row">
+                        <input type="number" id="minSalaryInput" placeholder="Min (€)" class="mcc-input">
+                        <span>-</span>
+                        <input type="number" id="maxSalaryInput" placeholder="Max (€)" class="mcc-input">
+                    </div>
+                </div>
+                
+                <div class="mcc-form-group">
+                    <label>Average Hourly Rate</label>
+                    <div class="mcc-hourly-rate" id="hourlyRateDisplay">€0/hour</div>
+                    <small class="mcc-help-text">Based on 2080 working hours per year</small>
+                </div>
+                
+                <button class="mcc-save-btn" id="saveSalaryBtn">Save Configuration</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>
+            <a href="privacy.html" target="_blank">Privacy Policy</a> | 
+            <a href="terms.html" target="_blank">Terms of Use</a>
+        </p>
+        <p>&copy; 2024 Dealzforest UG. All rights reserved.</p>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="scripts/simpleMeetingCost.js"></script>
+    <script>
+        // Initialize Microsoft Teams SDK
+        if (typeof microsoftTeams !== 'undefined') {
+            microsoftTeams.initialize().then(() => {
+                console.log('Teams SDK initialized');
+                microsoftTeams.appInitialization.notifySuccess();
+                
+                // Get Teams context
+                microsoftTeams.getContext().then((context) => {
+                    console.log('Teams context:', context);
+                    
+                    // Apply Teams theme
+                    if (context.theme === 'dark' || context.theme === 'contrast') {
+                        document.body.classList.add('teams-dark');
+                    }
+                });
+                
+                // Listen for theme changes
+                microsoftTeams.registerOnThemeChangeHandler((theme) => {
+                    if (theme === 'dark' || theme === 'contrast') {
+                        document.body.classList.add('teams-dark');
+                    } else {
+                        document.body.classList.remove('teams-dark');
+                    }
+                });
+            }).catch((error) => {
+                console.error('Failed to initialize Teams SDK:', error);
+            });
+        } else {
+            console.log('Running outside of Teams context');
+        }
+        
+        // Configure button functionality
+        document.getElementById('configureBtn').addEventListener('click', function() {
+            const sidebar = document.getElementById('salaryConfigSidebar');
+            if (sidebar) {
+                sidebar.style.display = 'flex';
+            }
+        });
+        
+        // Close sidebar button
+        document.getElementById('closeSidebarBtn').addEventListener('click', function() {
+            const sidebar = document.getElementById('salaryConfigSidebar');
+            if (sidebar) {
+                sidebar.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
